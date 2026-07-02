@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>para Milhey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500;1,600&family=Caveat:wght@600;700&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#120820;
+    --bg-deep2:#1f0e3a;
+    --purple-1:#4c1d95;
+    --purple-2:#8b3df0;
+    --pink:#ff5fa8;
+    --gold:#ffd76a;
+    --lilac:#d9b8ff;
+    --cream:#f6eefc;
+    --paper:#190d29; /* Cambiado a un morado muy oscuro ultra premium para la tarjeta */
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-deep2) 100%);
+    color:var(--cream);
+    font-family:'Sora',sans-serif;
+    overflow-x:hidden;
+    position:relative;
+    min-height:100vh;
+  }
+
+  /* ambient gradient mesh */
+  .bg-mesh{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.55;}
+  .b1{width:38vw;height:38vw;background:var(--purple-2);top:-8%;left:-8%;
+      animation:drift1 26s ease-in-out infinite alternate;}
+  .b2{width:32vw;height:32vw;background:var(--pink);bottom:-6%;right:-6%;
+      animation:drift2 22s ease-in-out infinite alternate;}
+  .b3{width:26vw;height:26vw;background:var(--purple-1);top:40%;left:60%;
+      animation:drift3 30s ease-in-out infinite alternate;}
+  @keyframes drift1{0%{transform:translate(0,0) scale(1);}100%{transform:translate(6vw,8vh) scale(1.15);}}
+  @keyframes drift2{0%{transform:translate(0,0) scale(1);}100%{transform:translate(-7vw,-6vh) scale(1.1);}}
+  @keyframes drift3{0%{transform:translate(0,0) scale(1);}100%{transform:translate(-5vw,5vh) scale(0.9);}}
+
+  /* grain overlay */
+  .grain{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    opacity:0.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #sparkles{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;}
+  .spark{position:absolute;border-radius:50%;background:var(--purple-2);opacity:0;
+    animation:floatUp linear infinite;}
+  @keyframes floatUp{
+    0%{opacity:0;transform:translateY(0) scale(0.6);}
+    10%{opacity:0.9;}
+    90%{opacity:0.5;}
+    100%{opacity:0;transform:translateY(-18vh) scale(1);}
+  }
+
+  section{
+    position:relative;z-index:5;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:8vh 6vw;
+  }
+
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity 0.9s ease,transform 0.9s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+
+  /* ---- hero ---- */
+  .hero{gap:0.6rem;}
+  .eyebrow{
+    font-family:'Sora',sans-serif;font-weight:400;letter-spacing:0.35em;
+    text-transform:lowercase;font-size:clamp(0.7rem,2vw,0.95rem);
+    color:var(--lilac);opacity:0;animation:riseIn 1s ease forwards 0.2s;
+  }
+  .name{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;
+    font-size:clamp(3.4rem,15vw,7.5rem);line-height:0.95;
+    background:linear-gradient(100deg,var(--purple-2),var(--pink) 45%,var(--lilac) 85%);
+    background-size:220% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:riseIn 1s ease forwards 0.5s, shimmer 7s ease-in-out infinite 1.5s;
+    opacity:0;
+  }
+  .sub{
+    font-family:'Sora',sans-serif;font-weight:300;
+    font-size:clamp(0.95rem,2.6vw,1.2rem);color:var(--lilac);opacity:0;
+    animation:riseIn 1s ease forwards 0.9s;max-width:26ch;
+  }
+  .scroll-cue{
+    margin-top:3rem;font-size:1.4rem;color:var(--lilac);opacity:0;
+    animation:riseIn 1s ease forwards 1.3s, bounce 2.2s ease-in-out infinite 2.3s;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes shimmer{0%,100%{background-position:0% center;}50%{background-position:100% center;}}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(10px);}}
+
+  /* ---- CONTENEDOR 3D PARA EL SOL INTERACTIVO ---- */
+  .photo-section{gap:1.8rem;}
+  
+  .contenedor-3d {
+    perspective: 1000px;
+    width: min(78vw, 320px);
+    height: 420px;
+  }
+
+  .polaroid {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+  }
+
+  /* Clase que activa la vuelta con JS */
+  .polaroid.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .cara {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    background: var(--paper);
+    border: 2px solid rgba(139, 61, 240, 0.2);
+    padding: 16px 16px 32px 16px;
+    border-radius: 12px;
+    box-shadow: 0 25px 60px -15px rgba(139,61,240,0.4), 0 8px 20px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Parte Delantera */
+  .cara.delantera {
+    z-index: 2;
+    transform: rotateY(0deg);
+  }
+
+  /* Animación de flotación suave para el sol lindo */
+  .sol-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    filter: drop-shadow(0 0 15px rgba(255, 215, 106, 0.4));
+    animation: flotarSol 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes flotarSol {
+    0% { transform: translateY(0) rotate(0deg); filter: drop-shadow(0 0 15px rgba(255, 215, 106, 0.4)); }
+    100% { transform: translateY(-10px) rotate(3deg); filter: drop-shadow(0 0 25px rgba(255, 95, 168, 0.6)); }
+  }
+
+  /* Parte Trasera (La Sorpresa Morada) */
+  .cara.trasera {
+    transform: rotateY(180deg);
+    background: linear-gradient(135deg, #1b0a2e 0%, #2d124d 100%);
+    border: 2px solid var(--pink);
+    justify-content: center;
+    gap: 15px;
+  }
+
+  /* Textos de la tarjeta estilo manuscrita y morada */
+  .handwritten {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    color: var(--lilac);
+    line-height: 1.2;
+    text-shadow: 0 0 10px rgba(217, 184, 255, 0.4);
+  }
+  
+  .handwritten em {
+    color: var(--pink);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* Letras pequeñas rebeldes */
+  .broma-rebelde {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.2rem, 3.5vw, 1.5rem);
+    color: #a855f7;
+    font-style: italic;
+    opacity: 0.85;
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ---- message section ---- */
+  .message-section{gap:1.4rem;max-width:640px;margin:0 auto;}
+  .message-section p{
+    font-family:'Sora',sans-serif;font-weight:300;
+    font-size:clamp(1.05rem,2.6vw,1.35rem);line-height:1.65;
+    color:var(--lilac);
+    max-width:38ch;
+  }
+
+  /* ---- finale ---- */
+  .finale{gap:2rem;}
+  #revealBtn{
+    font-family:'Sora',sans-serif;font-weight:600;font-size:1rem;
+    letter-spacing:0.05em;color:var(--bg-deep);
+    background:linear-gradient(100deg,var(--pink),var(--lilac));
+    border:none;border-radius:999px;padding:1rem 2.6rem;cursor:pointer;
+    box-shadow:0 10px 30px -8px rgba(255,95,168,0.6);
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  #revealBtn:hover{transform:translateY(-3px);box-shadow:0 16px 36px -8px rgba(139, 61, 240, 0.6);}
+  #revealBtn:active{transform:translateY(0);}
+  #revealBtn.hidden{display:none;}
+
+  #finalMessage{display:none;flex-direction:column;align-items:center;gap:0.8rem;}
+  #finalMessage.show{display:flex;animation:popIn 0.7s cubic-bezier(.2,1.4,.4,1) forwards;}
+
+  .sun-section{gap:1.5rem;}
+  .sun-card{
+    width:min(88vw,420px);
+    margin:0 auto;
+    padding:1.6rem;
+    border-radius:28px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.14);
+    box-shadow:0 25px 70px rgba(0,0,0,0.22);
+    display:grid;
+    place-items:center;
+    gap:1rem;
+    backdrop-filter:blur(18px);
+  }
+  .polaroid-card{
+    position:relative;
+    width:100%;
+    max-width:320px;
+    border-radius:26px;
+    background:#fdfdfd;
+    border:2px solid rgba(255,255,255,0.95);
+    box-shadow:0 28px 70px rgba(0,0,0,0.18);
+    overflow:hidden;
+    cursor:pointer;
+    transition:transform 0.45s ease, box-shadow 0.45s ease;
+  }
+  .polaroid-card::before{
+    content:'';
+    position:absolute;
+    top:-12px;
+    left:50%;
+    width:72px;
+    height:18px;
+    background:rgba(255,255,255,0.85);
+    border-radius:999px;
+    transform:translateX(-50%);
+    box-shadow:0 0 20px rgba(0,0,0,0.08);
+    z-index:2;
+  }
+  .polaroid-card:hover{transform:translateY(-8px) rotate(-1.4deg);box-shadow:0 42px 95px rgba(0,0,0,0.24);}
+  .polaroid-card.active{transform:translateY(-4px) rotate(1.8deg) scale(1.01);box-shadow:0 46px 108px rgba(0,0,0,0.28);}
+  .polaroid-card.active .polaroid-photo{transform:scale(1.05);filter:brightness(1.08);}
+  .polaroid-photo{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    display:block;
+    transition:transform 0.45s ease, filter 0.45s ease;
+    border-bottom:16px solid #fff;
+  }
+  .polaroid-label{
+    width:100%;
+    text-align:center;
+    padding:0.9rem 0.85rem 1.1rem;
+    font-family:'Fraunces',serif;
+    font-size:0.98rem;
+    font-weight:700;
+    color:#362f3f;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    background:#fff;
+  }
+  .sun-note{
+    font-size:clamp(1rem,2vw,1.2rem);
+    color:var(--cream);
+    line-height:1.6;
+    max-width:34ch;
+  }
+
+  @keyframes popIn{from{opacity:0;transform:scale(0.7);}to{opacity:1;transform:scale(1);}}
+  
+  #finalMessage h2{
+    font-family:'Fraunces',serif;font-weight:700;font-style:italic;
+    font-size:clamp(3rem,13vw,6rem);
+    background:linear-gradient(100deg,var(--pink),var(--lilac) 50%,var(--purple-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  #finalMessage p{font-family:'Caveat',cursive;font-weight:600;font-size:clamp(1.5rem,4vw,2rem);color:var(--lilac);}
+
+  /* Efecto ráfaga */
+  .burst-heart{position:fixed;z-index:6;pointer-events:none;font-size:1.6rem;
+    animation:burstOut 1.2s ease-out forwards;}
+  @keyframes burstOut{
+    0%{opacity:1;transform:translate(0,0) scale(0.5);}
+    100%{opacity:0;transform:var(--end) scale(1.4);}
+  }
+
+  footer{
+    position:relative;z-index:5;text-align:center;padding:3rem 6vw 4rem;
+    font-family:'Sora',sans-serif;font-weight:300;font-size:0.8rem;
+    color:var(--purple-2);opacity:0.7;letter-spacing:0.08em;
+  }
+
+  .audio-player{
+    position:fixed;
+    top:1rem;
+    right:1rem;
+    z-index:20;
+    width:min(92vw,260px);
+    background:rgba(11,8,26,0.92);
+    border:1px solid rgba(255,255,255,0.16);
+    backdrop-filter:blur(18px);
+    padding:1rem 1rem 0.9rem;
+    border-radius:20px;
+    display:flex;
+    flex-direction:column;
+    gap:0.75rem;
+    color:var(--cream);
+    box-shadow:0 25px 70px rgba(0,0,0,0.30);
+  }
+  .audio-player strong{color:var(--pink);}
+  .audio-player button{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    padding:0.75rem 1rem;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(100deg,var(--pink),var(--lilac));
+    color:var(--bg-deep);
+    cursor:pointer;
+    transition:transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .audio-player button:hover{transform:translateY(-2px);box-shadow:0 14px 24px rgba(255,95,168,0.28);}
+  .audio-player .audio-controls{display:grid;gap:0.4rem;font-size:0.82rem;}
+  .audio-player label{font-size:0.82rem;color:var(--lilac);}
+  .audio-player input[type='range']{width:100%;accent-color:var(--pink);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+    .blob{display:none;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg-mesh">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <div class="grain"></div>
+  <div id="sparkles"></div>
+  <audio id="backgroundAudio" src="06 - Oasis - Wonderwall.mp3" preload="metadata" loop></audio>
+  <div class="audio-player" id="audioPlayerUI">
+    <div class="audio-info">Reproductor: <strong>Wonderwall - Oasis</strong></div>
+    <button id="audioToggle" type="button">Pausar</button>
+    <div class="audio-controls">
+      <label for="volumeRange">Volumen</label>
+      <input id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.35">
+    </div>
+  </div>
+
+  <!-- SECCIÓN 1: HERO -->
+  <section class="hero">
+    <p class="eyebrow">TERMINE&nbsp;&nbsp;jushto a tiempo</p>
+    <h1 class="name">Milhey</h1>
+    <p class="sub">unsolsitoxhisss 💜</p>
+    <div class="scroll-cue">↓</div>
+  </section>
+
+  <!-- SECCIÓN 2: EL SOL INTERACTIVO (COMPLETADA Y MEJORADA) -->
+  <section class="photo-section reveal">
+    <div class="contenedor-3d">
+      <div class="polaroid" id="tarjetaSol">
+        
+        <!-- Cara Delantera: Muestra el sol bonito interactivo -->
+        <div class="cara delantera">
+          <img src="sol-bonito-39734628.webp" alt="Sol Bonito" class="sol-img">
+          <div class="handwritten">Sol <em>Artificial</em></div>
+        </div>
+        
+        <!-- Cara Trasera: Muestra el mensaje interactivo rebelde -->
+        <div class="cara trasera">
+          <div class="handwritten">¡Te amoxhiss!<br><em>para que te calientes</em></div>
+          <div class="broma-rebelde">(aunque yo ya lo hago ja)</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2.5: SOL INTERACTIVO ADICIONAL -->
+  <section class="sun-section reveal">
+    <div class="sun-card">
+      <div class="polaroid-card" id="solInteractivo">
+        <img src="y2k_1781215669608.jpg" alt="Foto Y2K" class="polaroid-photo">
+        <div class="polaroid-label">fotoaura</div>
+      </div>
+      <div class="sun-note">11/06/26.</div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: MENSAJE INTERMEDIO -->
+  <section class="message-section reveal">
+    <p>hola este es mi detallito uno del mesh.</p>
+  </section>
+
+  <!-- SECCIÓN 4: FINAL CON BOTÓN -->
+  <section class="finale reveal">
+    <button id="revealBtn">Hacé clic acá</button>
+    <div id="finalMessage">
+      <p>vos brillas y me calentash mash que este sol artificial jeje ✨</p>
+    </div>
+  </section>
+
+  <footer>HECHO POR EL AMOR DTUVIDA</footer>
+
+  <script>
+    // --- Lógica del Scroll (Reveal para apariciones suaves) ---
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    reveals.forEach(r => observer.observe(r));
+
+    // --- Destellos flotantes morados en el fondo ---
+    const sparklesCont = document.getElementById('sparkles');
+    setInterval(() => {
+      const spark = document.createElement('div');
+      spark.classList.add('spark');
+      spark.style.left = Math.random() * 100 + 'vw';
+      spark.style.top = (Math.random() * 20 + 80) + 'vh';
+      const size = Math.random() * 5 + 3;
+      spark.style.width = size + 'px';
+      spark.style.height = size + 'px';
+      spark.style.animationDuration = (Math.random() * 3 + 2) + 's';
+      sparklesCont.appendChild(spark);
+      setTimeout(() => spark.remove(), 5000);
+    }, 350);
+
+    // --- INTERACTIVIDAD 3D DEL SOL (Broma Rebelde) ---
+    const tarjetaSol = document.getElementById('tarjetaSol');
+    
+    tarjetaSol.addEventListener('click', () => {
+      // Alterna la clase para dar vuelta la tarjeta en 3D
+      tarjetaSol.classList.toggle('flipped');
+      
+      // Si se da vuelta hacia el mensaje, lanza una ráfaga mágica
+      if(tarjetaSol.classList.contains('flipped')) {
+        for(let i = 0; i < 12; i++) {
+          setTimeout(lanzarParticulas, i * 40);
+        }
+      }
+    });
+
+    const solInteractivo = document.getElementById('solInteractivo');
+    solInteractivo.addEventListener('click', () => {
+      solInteractivo.classList.toggle('active');
+    });
+
+    // --- Botón Final y Explosión de Corazones ---
+    const revealBtn = document.getElementById('revealBtn');
+    const finalMessage = document.getElementById('finalMessage');
+
+    revealBtn.addEventListener('click', () => {
+      revealBtn.classList.add('hidden');
+      finalMessage.classList.add('show');
+      for(let i = 0; i < 30; i++) {
+        setTimeout(lanzarParticulas, i * 50);
+      }
+    });
+
+    // Función para crear partículas dinámicas (corazones morados, rosas y soles)
+    function lanzarParticulas() {
+      const heart = document.createElement('div');
+      heart.classList.add('burst-heart');
+      
+      // Mix de emojis acorde a la temática
+      const emojis = ['💜', '✨', '☀️', '💖', '🔮'];
+      heart.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      
+      heart.style.left = (Math.random() * 50 + 25) + 'vw';
+      heart.style.top = (Math.random() * 40 + 30) + 'vh';
+      
+      const endX = (Math.random() * 400 - 200) + 'px';
+      const endY = (Math.random() * -350 - 50) + 'px';
+      heart.style.setProperty('--end', `translate(${endX}, ${endY})`);
+      
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1200);
+    }
+
+    // --- Reproductor de audio de fondo ---
+    const backgroundAudio = document.getElementById('backgroundAudio');
+    const audioToggle = document.getElementById('audioToggle');
+    const volumeRange = document.getElementById('volumeRange');
+    let audioInitialized = false;
+
+    backgroundAudio.volume = 0.35;
+
+    function initAudioStart() {
+      if (audioInitialized) return;
+      if (backgroundAudio.duration && backgroundAudio.duration > 20) {
+        backgroundAudio.currentTime = 20;
+      }
+      audioInitialized = true;
+    }
+
+    backgroundAudio.addEventListener('loadedmetadata', initAudioStart);
+    backgroundAudio.addEventListener('play', initAudioStart);
+
+    audioToggle.addEventListener('click', () => {
+      if (backgroundAudio.paused) {
+        backgroundAudio.play().catch(() => {});
+        audioToggle.textContent = 'PLAYXHISSSS';
+      } else {
+        backgroundAudio.pause();
+        audioToggle.textContent = 'Reproducir';
+      }
+    });
+
+    volumeRange.addEventListener('input', (event) => {
+      backgroundAudio.volume = event.target.value;
+    });
+  </script>
+</body>
+</html>
